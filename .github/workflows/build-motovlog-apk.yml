@@ -1,0 +1,63 @@
+name: Build MotoVlog Beta APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-motovlog-apk.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: Set up Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Download MotoVlog source ZIP from Release
+        run: |
+          curl -fL --retry 3 \
+            "https://github.com/sillveira024-stack/moto-vlog-beta/releases/download/v0.1.0/MotoVlog_Capacitor_EAS-2.zip" \
+            -o motovlog.zip
+          unzip -q motovlog.zip
+          test -f MotoVlog_Capacitor/package.json
+
+      - name: Install dependencies
+        working-directory: MotoVlog_Capacitor
+        run: npm install
+
+      - name: Prepare Three.js assets
+        working-directory: MotoVlog_Capacitor
+        run: npm run prepare:web
+
+      - name: Add Android platform
+        working-directory: MotoVlog_Capacitor
+        run: npx cap add android
+
+      - name: Sync Capacitor
+        working-directory: MotoVlog_Capacitor
+        run: npx cap sync android
+
+      - name: Build debug APK
+        working-directory: MotoVlog_Capacitor/android
+        run: ./gradlew assembleDebug --no-daemon
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: MotoVlog-Beta-APK
+          path: MotoVlog_Capacitor/android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 14
