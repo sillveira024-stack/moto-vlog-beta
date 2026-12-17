@@ -38,9 +38,9 @@ jobs:
         working-directory: MotoVlog_Capacitor
         run: npm install
 
-      - name: Install TypeScript required by Capacitor config
+      - name: Pin compatible TypeScript for Capacitor config loader
         working-directory: MotoVlog_Capacitor
-        run: npm install --save-dev typescript
+        run: npm install --save-dev typescript@5.8.3
 
       - name: Prepare Three.js assets
         working-directory: MotoVlog_Capacitor
