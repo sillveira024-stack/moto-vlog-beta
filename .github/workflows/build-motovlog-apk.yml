@@ -16,7 +16,7 @@ jobs:
     timeout-minutes: 90
     steps:
       - name: Set up Java 21
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '21'
@@ -37,6 +37,10 @@ jobs:
       - name: Install dependencies
         working-directory: MotoVlog_Capacitor
         run: npm install
+
+      - name: Install TypeScript required by Capacitor config
+        working-directory: MotoVlog_Capacitor
+        run: npm install --save-dev typescript
 
       - name: Prepare Three.js assets
         working-directory: MotoVlog_Capacitor
