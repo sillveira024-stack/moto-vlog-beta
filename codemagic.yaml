@@ -7,23 +7,16 @@ workflows:
       node: 20
       java: 17
     scripts:
-      - name: Install JavaScript dependencies
+      - name: Download game project from GitHub Release
         script: |
+          curl -fL "https://github.com/sillveira024-stack/moto-vlog-beta/releases/download/v0.1.0/MotoVlog_Capacitor_EAS-2.zip" -o motovlog.zip
+          unzip -q motovlog.zip
+          cd MotoVlog_Capacitor
           npm install
-      - name: Prepare local Three.js runtime
-        script: |
           npm run prepare:web
-      - name: Generate Android project if missing
-        script: |
-          if [ ! -d android ]; then
-            npx cap add android
-          fi
-      - name: Sync Capacitor Android project
-        script: |
+          npx cap add android
           npx cap sync android
-      - name: Build debug APK
-        script: |
           cd android
           ./gradlew --no-daemon assembleDebug
     artifacts:
-      - android/app/build/outputs/apk/debug/*.apk
+      - MotoVlog_Capacitor/android/app/build/outputs/apk/debug/*.apk
